@@ -1,6 +1,6 @@
 cask "quotaring" do
-  version "2.1.0"
-  sha256 "3ae5b602b5fd3bd3bd905a87dc68ee1213a4dd281b7863e80d3ff7bd4373b982"
+  version "2.1.1"
+  sha256 "b3344fe92da316aefcf1f45d3a3accad29362c672b29dc6d91ad2b1cce72475b"
 
   url "https://github.com/addozhang/QuotaRing/releases/download/v#{version}/QuotaRing-#{version}.dmg"
   name "QuotaRing"

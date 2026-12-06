@@ -67,5 +67,22 @@ echo "==> Verifying signatures (app + embedded widget)..."
 codesign --verify --deep --strict --verbose=2 "$OUTPUT" >/dev/null
 codesign --verify --strict --verbose=2 "$OUTPUT/Contents/PlugIns/CopilotQuotaWidget.appex" >/dev/null
 
+# Prevent local build artifacts from polluting PlugInKit / LaunchServices with
+# duplicate or stale-version widget extensions (which causes chronod to reject
+# timelines with "Bundle version did not match").
+LSREG="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+for candidate in \
+  "$DERIVED/Build/Products/Debug/$APP_NAME.app" \
+  "$BUILT" \
+  "$OUTPUT"; do
+  pluginkit -r "$candidate/Contents/PlugIns/CopilotQuotaWidget.appex" >/dev/null 2>&1 || true
+  [[ -x "$LSREG" ]] && "$LSREG" -u "$candidate" >/dev/null 2>&1 || true
+done
+rm -rf "$DERIVED/Build/Products/Debug/$APP_NAME.app" "$BUILT"
+if [[ -d "/Applications/$APP_NAME.app" ]]; then
+  [[ -x "$LSREG" ]] && "$LSREG" -f "/Applications/$APP_NAME.app" >/dev/null 2>&1 || true
+  pluginkit -a "/Applications/$APP_NAME.app/Contents/PlugIns/CopilotQuotaWidget.appex" >/dev/null 2>&1 || true
+fi
+
 VERSION="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$OUTPUT/Contents/Info.plist")"
 echo "$OUTPUT (v$VERSION)"
